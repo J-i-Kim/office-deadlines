@@ -42,6 +42,12 @@
     starred: i => i.starred
   };
 
+  // 근무지가 10곳 이상이면 사실상 전국 모집. 지방직 공무원은 시·도마다 따로 뽑으므로 그 지역 공고로 봄
+  function isNationwide(item) {
+    const list = item.regions || [];
+    return list.includes("전국") || (list.length >= 10 && item.category !== "지방직 공무원");
+  }
+
   // 전국 모집은 어느 지역을 골라도 보여야 함
   function regionsOf(item) {
     const list = item.regions || ["확인 필요"];
@@ -339,6 +345,14 @@
     $(`${id}-count`).textContent = list.length;
   }
 
+  function appendGroup(box, title, group, now) {
+    if (!group.length) return;
+    const h = document.createElement("h3");
+    h.className = "group-title";
+    h.textContent = `${title} ${group.length}`;
+    box.append(h, ...group.map(i => buildCard(i, now)));
+  }
+
   function render() {
     const now = Date.now();
     ticking = [];
@@ -356,11 +370,14 @@
       b.querySelector("span").textContent = searched.filter(i => inView(i, b.dataset.view) && passes(i, state.filters)).length;
     });
 
-    const pick = (...phases) => sortItems(visible.filter(i => phases.includes(getTiming(i, now).phase)), now);
+    // 지역을 고르면 그 지역 공고를 먼저, 전국 공고는 그 아래에 따로 모음
+    const split = state.filters.region.size > 0;
+    const pickFrom = (list, ...phases) => sortItems(list.filter(i => phases.includes(getTiming(i, now).phase)), now);
+    const pick = (...phases) => pickFrom(split ? visible.filter(i => !isNationwide(i)) : visible, ...phases);
     const open = pick("open");
     const later = pick("upcoming", "expected");
     const rolling = pick("rolling");
-    const past = pick("past").reverse();
+    const past = pickFrom(visible, "past").reverse();
 
     // 진행 중 공고는 마감이 가까운 순서로 묶어서 보여 줌
     const box = $("open-list");
@@ -373,11 +390,7 @@
           return d > from && d <= to;
         });
         from = to;
-        if (!group.length) return;
-        const h = document.createElement("h3");
-        h.className = "group-title";
-        h.textContent = `${title} ${group.length}`;
-        box.append(h, ...group.map(i => buildCard(i, now)));
+        appendGroup(box, title, group, now);
       });
     } else {
       box.append(...open.map(i => buildCard(i, now)));
@@ -387,6 +400,14 @@
     fillList("later-list", later, now);
     fillList("rolling-list", rolling, now);
     fillList("past-list", past, now);
+
+    const nation = $("nation-list");
+    nation.replaceChildren();
+    const groups = split ? [["진행 중", "open"], ["예정·예상", "upcoming", "expected"], ["수시·날짜 미정", "rolling"]] : [];
+    groups.forEach(([title, ...phases]) => appendGroup(nation, title, pickFrom(visible.filter(isNationwide), ...phases), now));
+    const nationCount = nation.querySelectorAll("article").length;
+    nation.closest("section").hidden = nationCount === 0;
+    $("nation-list-count").textContent = nationCount;
 
     $("empty").hidden = visible.length > 0;
     renderHero(visible, now);
@@ -467,7 +488,9 @@
       .sort((a, b) => Date.parse(a.end) - Date.parse(b.end));
     // 오늘 0시가 지나 셀 시간이 없는 것보다, 즐겨찾기와 초 단위로 셀 수 있는 것을 먼저
     const canCount = i => !i.dateOnly || calendarDays(now, Date.parse(i.end)) > 0;
-    const item = open.find(i => i.starred) || open.find(canCount) || open[0];
+    const local = state.filters.region.size ? open.filter(i => !isNationwide(i)) : [];
+    const first = local.length ? local : open;
+    const item = open.find(i => i.starred) || first.find(canCount) || first[0];
     $("hero").hidden = !item;
     if (!item) return;
     $("hero-title").textContent = item.starred ? "즐겨찾기 중 가장 급한 공고" : "가장 먼저 마감되는 공고";

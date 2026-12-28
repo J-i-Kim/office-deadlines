@@ -23,6 +23,14 @@ const mineCard = { id: "m", replaces: "live", end: "2027-01-06T10:00" };
 assert.deepEqual(buildItems([mineCard], [{ id: "live", end: "2027-01-06T23:59" }], none).map(i => i.id), ["m"]);
 assert.deepEqual(buildItems([mineCard], [{ id: "live", end: "2027-01-09T10:00" }], none).map(i => i.id), ["m", "live"]);
 
+// 지역을 골랐을 때 아래로 내리는 전국 공고
+const isNationwide = eval(`(${src.match(/function isNationwide\([\s\S]*?\n  }\n/)[0]})`);
+const many = Array(15).fill("대구");
+assert.deepEqual(
+  [{ regions: ["전국"] }, { regions: many, category: "공기업·공공기관" }, { regions: many, category: "지방직 공무원" }, { regions: ["대구", "부산"] }, {}].map(isNationwide),
+  [true, true, false, false, false]
+);
+
 // 여는 환경별 설치 안내
 const installKind = eval(`(${src.match(/function installKind\([\s\S]*?\n  }\n/)[0]})`);
 const ANDROID = "Mozilla/5.0 (Linux; Android 15; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko)";
