@@ -776,6 +776,41 @@ dialog h2 {
   font-size: 19px;
 }
 
+#modal {
+  padding-top: 0;
+}
+
+/* 긴 입력창을 내려도 닫기 버튼이 항상 보이게 함 */
+.modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -20px 12px;
+  padding: 10px 10px 10px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.modal-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.modal-x {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--sub);
+  font-size: 20px;
+  line-height: 1;
+}
+
 dialog h3 {
   margin-top: 14px;
   font-size: 15px;

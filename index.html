@@ -160,9 +160,12 @@
   </dialog>
 
   <dialog id="modal" aria-labelledby="modal-title">
-    <h2 id="modal-title">공고 추가</h2>
+    <div class="modal-head">
+      <h2 id="modal-title">공고 추가</h2>
+      <button class="modal-x" type="button" data-close aria-label="닫기">✕</button>
+    </div>
     <form id="item-form" class="form">
-      <label class="wide">기관명<input id="field-agency" required placeholder="예: 한국철도공사" /></label>
+      <label class="wide">기관명<input id="field-agency" required autofocus placeholder="예: 한국철도공사" /></label>
       <label class="wide">모집 분야<input id="field-role" required placeholder="예: 사무영업 신입" /></label>
       <label>구분
         <select id="field-category">
@@ -249,7 +252,7 @@
       <label class="wide">공고 주소<input id="field-url" type="url" required pattern="https?://.+" placeholder="https://" /></label>
       <div class="wide form-buttons">
         <button id="btn-delete-item" class="btn btn-danger" type="button" hidden>삭제</button>
-        <button class="btn" type="button" data-close>취소</button>
+        <button class="btn" type="button" data-close>✕ 닫기</button>
         <button class="btn btn-primary" type="submit">저장</button>
       </div>
     </form>
