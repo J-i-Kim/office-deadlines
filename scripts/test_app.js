@@ -67,6 +67,7 @@ for (const i of list) {
   assert.ok(["yes", "pro", "no", "unknown"].includes(i.bonusYn), `${i.id}: ${i.bonusYn}`);
   assert.ok(["confirmed", "estimated", "rolling"].includes(i.status), `${i.id}: ${i.status}`);
   assert.match(i.url, /^https?:\/\//, i.id);
+  if (i.exam) assert.ok(i.exam.length && i.exam.every(l => typeof l === "string" && l.trim()) && i.examTags[0] !== "필기 없음", `${i.id}: 필기 과목`);
   if (i.status === "rolling") assert.ok(!i.end, `${i.id}: 수시인데 마감일 있음`);
   else assert.ok(ISO.test(i.start) && ISO.test(i.end) && i.start < i.end, `${i.id}: ${i.start} ~ ${i.end}`);
 }

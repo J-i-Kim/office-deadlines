@@ -222,6 +222,14 @@
     return list.join(", ");
   }
 
+  function examHtml(item) {
+    const tags = (item.examTags || []).filter(t => t !== "확인 필요");
+    if (tags[0] === "필기 없음") return "필기시험 없음";
+    const lines = item.exam || (tags.length ? [tags.join(", "), "문항 수와 시간은 공고문 확인"] : ["공고문에서 확인하세요."]);
+    const note = item.exam && item.status !== "confirmed" ? "지난 공고 기준입니다. 새 공고가 나오면 다시 확인하세요." : "";
+    return `<ul class="exam-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>${note}`;
+  }
+
   function countHtml(c) {
     return `<span class="count-label">${c.label}</span><strong class="count-value">${c.value}</strong><span class="count-sub">${c.sub}</span>`;
   }
@@ -276,11 +284,12 @@
       <details class="more">
         <summary>자세히</summary>
         <dl>
+          <dt>필기 과목</dt><dd>${examHtml(item)}</dd>
           ${period ? `<dt>기간</dt><dd>${period}</dd>` : ""}
           ${item.periodNote ? `<dt>일정·규모</dt><dd>${escapeHtml(item.periodNote)}</dd>` : ""}
           <dt>지원 자격</dt><dd>${escapeHtml(item.bachelorReq || "공고문 확인")}</dd>
           ${item.talent ? `<dt>지역인재</dt><dd>${escapeHtml(item.talentNote || "사는 곳이 아니라 최종 학교 위치 기준. 적용 분야, 비율, 방식은 공고문 확인")}</dd>` : ""}
-          <dt>전형·과목</dt><dd>${escapeHtml(item.process || "공고문 확인")}</dd>
+          <dt>전형 절차</dt><dd>${escapeHtml(item.process || "공고문 확인")}</dd>
           <dt>자격증 가산</dt><dd>${escapeHtml(item.bonus || "공고문 확인")}</dd>
           ${sources ? `<dt>확인한 곳</dt><dd>${sources}</dd>` : ""}
         </dl>
@@ -603,8 +612,10 @@
       const vals = boxes(name).filter(b => b.checked).map(b => b.value);
       return vals.length ? vals : ["확인 필요"];
     };
+    const old = items.find(i => i.id === id);
     user.edited[id] = {
-      ...items.find(i => i.id === id),
+      ...old,
+      exam: String(old?.examTags) === String(picked("exam")) ? old.exam : undefined, // 과목을 고치면 예전 과목 설명은 버림
       ...Object.fromEntries([...TEXT_FIELDS, ...SELECT_FIELDS].map(k => [k, $(`field-${k}`).value.trim()])),
       id,
       start,
