@@ -219,7 +219,7 @@
   function regionText(item) {
     const list = item.regions || ["확인 필요"];
     if (list[0] === "확인 필요") return "공고 확인";
-    return list.length > 4 ? `${list.slice(0, 3).join(", ")} 외 ${list.length - 3}곳` : list.join(", ");
+    return list.join(", ");
   }
 
   function countHtml(c) {
