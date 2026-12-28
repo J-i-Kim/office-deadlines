@@ -180,26 +180,26 @@
 
   // 마감 시각을 모르면 마감일 0시까지 셈. 실제보다 여유 있게 보여 마감을 놓치는 일을 막기 위함
   function countdown(item, t, now) {
-    if (t.phase === "rolling") return { label: "접수일 미정", value: "공고 확인 필요", sub: "지금까지 나온 일정은 '자세히'에 있어요", level: "rolling" };
+    if (t.phase === "rolling") return { label: "접수일 미정", value: "공고 확인 필요", sub: "", level: "rolling" };
     if (t.phase === "past") return { label: item.status === "estimated" ? "예상 시기 지남" : "마감", value: formatDate(t.endMs), sub: "", level: "past" };
 
     const period = `${formatDate(t.startMs)} ~ ${formatDate(t.endMs)}`;
     if (t.phase === "expected") {
       const left = dayStart(t.startMs) - now;
       return left > 0
-        ? { label: "예상 접수일까지", value: clock(left), sub: `${period} 예상 · 공식 공고로 확인`, level: "expected" }
+        ? { label: "예상 접수일까지", value: clock(left), sub: `${period} 예상`, level: "expected" }
         : { label: "예상 접수 기간", value: "공고 떴는지 확인", sub: `${period} 예상`, level: "expected" };
     }
     if (t.phase === "upcoming") {
       const target = item.dateOnly ? dayStart(t.startMs) : t.startMs;
-      return { label: item.event ? "행사 시작까지" : "접수 시작까지", value: clock(target - now), sub: `${formatDate(t.startMs, !item.dateOnly)} 시작 · ${formatDate(t.endMs)} ${item.event ? "끝" : "마감"}`, level: "upcoming" };
+      return { label: item.event ? "행사 시작까지" : "접수 시작까지", value: clock(target - now), sub: `${formatDate(t.startMs, !item.dateOnly && t.startMs !== dayStart(t.startMs))} 시작 · ${formatDate(t.endMs)} ${item.event ? "끝" : "마감"}`, level: "upcoming" };
     }
 
     const days = calendarDays(now, t.endMs);
     const level = days <= 1 ? "hot" : days <= 3 ? "warm" : "calm";
     if (!item.dateOnly) return { label: "마감까지", value: clock(t.endMs - now), sub: `${formatDate(t.endMs, true)} 마감`, level };
-    if (days > 0) return { label: "마감일까지", value: clock(dayStart(t.endMs) - now), sub: `${formatDate(t.endMs)} 마감 · 시각은 공고 확인`, level };
-    return { label: "오늘 마감", value: "오늘 마감", sub: "몇 시까지인지 공고에서 바로 확인하세요", level };
+    if (days > 0) return { label: "마감일까지", value: clock(dayStart(t.endMs) - now), sub: `${formatDate(t.endMs)} 마감, 시각은 공고 확인`, level };
+    return { label: "마감 시각은 공고 확인", value: "오늘 마감", sub: "", level };
   }
 
   // ---------- 카드 ----------
@@ -222,11 +222,42 @@
     return list.join(", ");
   }
 
+  // 긴 설명을 문장마다 한 줄로 나눔. 괄호 안과 날짜(2027. 1. 5)의 점에서는 나누지 않음
+  function toLines(text) {
+    return String(text || "")
+      .replace(/([^\d.\s]|\d[.:]\d+|\d\d)\.\s+(?=[가-힣A-Z"'‘“<[])(?![^(]*\))/g, "$1\n")
+      .replace(/ · (?![^(]*\))/g, "\n")
+      .replace(/\s+(?=[□○ㅇ◦※] )/g, "\n")
+      .split("\n").map(l => l.trim().replace(/([^\d])\.$/, "$1")).filter(Boolean);
+  }
+
+  // 접수 기간에 이미 나온 날짜와 조사 메모는 뺌. 비공식 자료라는 경고는 남김
+  function noteLines(item) {
+    const dated = Boolean(item.start && item.end);
+    return toLines((item.periodNote || "").replace(/,? ?\(?(?:공고에 시작 시각 없음|시작 시각은 공고에 없음)(?=\))\)?/g, m => (m.startsWith(",") ? ")" : "")))
+      .map(l => (dated ? l.replace(/^예상: [^(]*(?:\([월화수목금토일]\)[^(]*)*\((20\d\d년.*)\)$/, "$1") : l))
+      .filter(l => !(dated && /^(?:확정:|접수) [\d.:~\s()월화수목금토일]+$/.test(l)))
+      .filter(l => !/^(?:공식 원문 확인|공식 공고문 이미지 확인|출처: 공고문 원문|시작 시각은 확인 못 함|추정$)/.test(l));
+  }
+
+  // 필기 과목에 이미 나온 내용만 되풀이하는 줄은 뺌
+  function processLines(item) {
+    const words = l => (l.match(/\d+|[가-힣A-Za-z]{2,}/g) || []).map(w => w.replace(/(..)(?:은|는|만|에|이|과|와)$/, "$1"));
+    const all = toLines(item.process);
+    const seen = item.exam ? `${item.exam.join(" ")} 필기 문항 또는 ${all[0]}` : "";
+    return all.filter((l, n) => !n || !words(l).every(w => seen.includes(w)));
+  }
+
+  function linesHtml(lines) {
+    if (lines.length < 2) return escapeHtml(lines[0] || "공고문 확인");
+    return `<ul class="lines">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
+  }
+
   function examHtml(item) {
     const tags = (item.examTags || []).filter(t => t !== "확인 필요");
     if (tags[0] === "필기 없음") return "필기시험 없음";
-    const lines = item.exam || (tags.length ? [tags.join(", "), "문항 수와 시간은 공고문 확인"] : ["공고문에서 확인하세요."]);
-    const note = item.exam && item.status !== "confirmed" ? "지난 공고 기준입니다. 새 공고가 나오면 다시 확인하세요." : "";
+    const lines = item.exam || (tags.length ? [tags.join(", "), "문항 수, 시간은 공고문 확인"] : ["공고문에서 확인하세요."]);
+    const note = item.exam && item.status !== "confirmed" ? "지난 공고 기준이라 바뀔 수 있어요." : "";
     return `<ul class="exam-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>${note}`;
   }
 
@@ -241,7 +272,8 @@
     const tags = [
       `<span class="tag">${escapeHtml(item.category)}</span>`,
       item.jobType && item.jobType !== item.category && item.jobType !== "확인 필요" ? `<span class="tag">${escapeHtml(item.jobType)}</span>` : "",
-      item.status === "estimated" ? `<span class="tag tag-expected">예상 일정</span>` : "",
+      item.status === "estimated" ? `<span class="tag tag-expected">예상 · 지난 공고 기준</span>` : "",
+      item.status === "rolling" ? `<span class="tag">지난 공고 기준</span>` : "",
       isFresh(item) ? `<span class="tag tag-new">NEW</span>` : "",
       ...(item.talent || []).map(t => `<span class="tag tag-talent">지역인재 ${escapeHtml(t)}</span>`),
       /지원 대상 제한/.test(item.bachelorReq) ? `<span class="tag tag-warn">지원 대상 제한</span>` : "",
@@ -255,12 +287,12 @@
     const exams = (item.examTags || ["확인 필요"])
       .map(e => `<button type="button" class="exam ${state.filters.exam.has(e) ? "on" : ""}" data-exam="${escapeHtml(e)}" aria-pressed="${state.filters.exam.has(e)}">${e === "확인 필요" ? "공고 확인" : escapeHtml(e)}</button>`)
       .join("");
-    const caution = item.caution || (["estimated", "rolling"].includes(item.status) ? "과목·가산은 지난 공고 기준" : "");
     const sources = (item.sourceUrls || []).map((u, n) => link(u, `출처 ${n + 1}`, "source")).join(" ");
     const period = item.start && item.end
       ? `${item.event ? "행사 기간" : item.auto ? "공고 기간" : item.status === "estimated" ? "예상 접수" : "접수 기간"} ${formatFull(item.start, isDateOnly(item))} ~ ${formatFull(item.end, isDateOnly(item))}`
       : "";
 
+    const notes = noteLines(item);
     const card = document.createElement("article");
     card.className = `card level-${c.level}`;
     card.innerHTML = `
@@ -271,7 +303,7 @@
       <h3>${link(item.url, escapeHtml(item.agency), "agency")}</h3>
       <p class="role">${escapeHtml(item.role)}</p>
       <div class="count">${countHtml(c)}</div>
-      ${caution ? `<p class="caution">${escapeHtml(caution)}</p>` : ""}
+      ${item.caution ? `<p class="caution">${escapeHtml(item.caution)}</p>` : ""}
       <dl class="facts">
         <div class="fact"><dt>자격증</dt><dd><span class="bonus bonus-${bonus}">${BONUS_LABEL[bonus]}</span></dd></div>
         <div class="fact"><dt>필기</dt><dd>${exams}</dd></div>
@@ -281,13 +313,13 @@
         <summary>자세히</summary>
         <dl>
           <dt>필기 과목</dt><dd>${examHtml(item)}</dd>
+          <dt>전형 절차</dt><dd>${linesHtml(processLines(item))}</dd>
+          <dt>지원 자격</dt><dd>${linesHtml(toLines(item.bachelorReq))}</dd>
+          <dt>자격증 가산</dt><dd>${linesHtml(toLines(item.bonus).map(l => l.replace(/^가산: /, "")))}</dd>
+          ${item.talent ? `<dt>지역인재</dt><dd>${linesHtml(toLines(item.talentNote || "사는 곳이 아니라 최종 학교 위치 기준. 적용 분야, 비율, 방식은 공고문 확인"))}</dd>` : ""}
           ${period ? `<dt>기간</dt><dd>${period}</dd>` : ""}
-          ${item.periodNote ? `<dt>일정·규모</dt><dd>${escapeHtml(item.periodNote)}</dd>` : ""}
-          <dt>지원 자격</dt><dd>${escapeHtml(item.bachelorReq || "공고문 확인")}</dd>
-          ${item.talent ? `<dt>지역인재</dt><dd>${escapeHtml(item.talentNote || "사는 곳이 아니라 최종 학교 위치 기준. 적용 분야, 비율, 방식은 공고문 확인")}</dd>` : ""}
-          <dt>전형 절차</dt><dd>${escapeHtml(item.process || "공고문 확인")}</dd>
-          <dt>자격증 가산</dt><dd>${escapeHtml(item.bonus || "공고문 확인")}</dd>
-          ${sources ? `<dt>확인한 곳</dt><dd>${sources}</dd>` : ""}
+          ${notes.length ? `<dt>일정 참고</dt><dd>${linesHtml(notes)}</dd>` : ""}
+          ${sources ? `<dt>출처</dt><dd>${sources}</dd>` : ""}
         </dl>
         <button class="btn btn-small" type="button" data-act="edit">이 공고 수정</button>
       </details>

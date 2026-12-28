@@ -76,6 +76,20 @@ for (const i of list) {
 assert.equal(buildItems([{ id: "m", replaces: "live" }], [{ id: "live", end: "2027-01-06T23:59" }], none).length, 2);
 require(path.join(root, "live_notices.js"));
 const cards = window.LIVE_NOTICES.cards;
+
+// 긴 글을 줄로 나눠도 내용은 그대로여야 하고, 뺀 줄의 숫자는 필기 과목이나 접수 기간에 남아 있어야 함
+const fn = name => eval(`(${src.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n  }\\n`))[0]})`);
+const toLines = fn("toLines"), processLines = fn("processLines"), noteLines = fn("noteLines");
+const bare = t => String(t || "").replace(/[\s.·]/g, "");
+for (const i of [...list, ...cards]) {
+  for (const key of ["periodNote", "bachelorReq", "talentNote", "process", "bonus"]) assert.equal(bare(toLines(i[key]).join("")), bare(i[key]), `${i.id}: ${key}`);
+  const kept = `${processLines(i).join(" ")} ${(i.exam || []).join(" ")}`;
+  for (const n of i.process.match(/\d+/g) || []) assert.ok(kept.includes(n), `${i.id}: 전형에서 ${n} 사라짐`);
+}
+assert.deepEqual(toLines("서류(2배수. 적부) → 면접. 필기 10.3. 발표 2027. 1. 5. 끝"), ["서류(2배수. 적부) → 면접", "필기 10.3", "발표 2027. 1. 5. 끝"]);
+const note = periodNote => noteLines({ start: "a", end: "b", periodNote });
+assert.deepEqual(note("예상: 5.5(수) ~ 5.11(화) (2026년 실제 접수 5.6(수) ~ 5.12(화) 16:00, 시작 시각은 공고에 없음) · 공식 원문 확인(공고문) · 연 1회"), ["2026년 실제 접수 5.6(수) ~ 5.12(화) 16:00", "연 1회"]);
+assert.deepEqual(note("확정: 2026.12.29 ~ 2027.1.6 10:00 (공고에 시작 시각 없음) · 2차 출처만 확인(언론 보도)"), ["2차 출처만 확인(언론 보도)"]);
 const merged = buildItems(list, cards, none);
 assert.ok(merged.length > list.length || !cards.length);
 assert.equal(new Set(merged.map(i => i.id)).size, merged.length, "합친 목록 id 중복");

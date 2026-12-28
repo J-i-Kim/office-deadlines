@@ -578,6 +578,10 @@ input:not([type="checkbox"]), select {
   font-size: 19px;
 }
 
+.count-sub:empty {
+  display: none;
+}
+
 .count .count-sub {
   color: var(--sub);
   font-size: 13px;
@@ -654,8 +658,23 @@ input:not([type="checkbox"]), select {
   font-weight: 700;
 }
 
+.card .more dt {
+  color: var(--text);
+  font-weight: 700;
+}
+
 .more dd {
-  margin-bottom: 8px;
+  margin-bottom: 14px;
+  color: var(--sub);
+}
+
+.lines {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.lines li {
+  margin: 3px 0;
 }
 
 .exam-list {
