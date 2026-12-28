@@ -2,8 +2,8 @@ name: Update notices
 
 on:
   schedule:
-    # KST 00:20 / 06:20 / 12:20 / 18:20 (6시간마다). 정각은 GitHub 예약 실행이 몰려 자주 늦어짐
-    - cron: "20 3,9,15,21 * * *"
+    # KST 00시 / 06시 / 12시 / 18시에 수집. 정각 예약은 자주 늦어져 23분 먼저 시작하고 정각까지 기다림
+    - cron: "37 2,8,14,20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,8 +12,14 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
+      - name: Wait until the hour
+        if: github.event_name == 'schedule'
+        run: |
+          left=$(( 21600 - ($(date +%s) - 10800) % 21600 ))
+          if [ "$left" -le 1800 ]; then sleep "$left"; fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5

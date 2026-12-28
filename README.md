@@ -10,7 +10,7 @@
 | `data.js` | 사람이 조사해 넣는 정기 채용 일정 (공무원 시험, 공기업 공채) |
 | `live_notices.js` | 자동 수집한 공고. 직접 고치지 않음 |
 | `scripts/fetch_notices.py` | 잡알리오·서울시 채용시험 게시판·나라일터 수집 |
-| `.github/workflows/update-notices.yml` | 6시간마다 수집 (KST 00:20, 06:20, 12:20, 18:20) |
+| `.github/workflows/update-notices.yml` | 6시간마다 수집 (KST 0시, 6시, 12시, 18시) |
 
 ## 일정 고치기
 

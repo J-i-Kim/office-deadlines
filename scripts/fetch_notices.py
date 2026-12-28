@@ -207,7 +207,7 @@ def file_text(data: bytes) -> str:
     return ""
 
 
-READ_UNTIL = time.monotonic() + 600  # 서버가 느린 날에도 Actions 제한 시간(20분) 안에 끝내고, 남은 첨부는 다음 수집 때 읽음
+READ_UNTIL = time.monotonic() + 600  # 서버가 느린 날에도 Actions 제한 시간 안에 끝내고, 남은 첨부는 다음 수집 때 읽음
 
 
 def read_files(files: list) -> tuple[str, bool]:
