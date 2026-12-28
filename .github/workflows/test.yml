@@ -1,0 +1,29 @@
+name: Test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chromium]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: node scripts/test_app.js
+
+      - run: pip install playwright && playwright install --with-deps ${{ matrix.browser }}
+
+      - run: python scripts/test_phone.py ${{ matrix.browser }}
