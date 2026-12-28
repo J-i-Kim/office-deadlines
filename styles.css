@@ -144,7 +144,6 @@ button, summary, select, label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -191,7 +190,7 @@ h1 {
 
 /* ---------- 가장 급한 공고 ---------- */
 .hero {
-  padding: 20px;
+  padding: 16px;
   border-radius: 20px;
   background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
   color: #ffffff;
@@ -217,13 +216,13 @@ h1 {
   color: #dcf1ed;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   overflow: hidden;
 }
 
 .hero-count {
   display: grid;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .hero-count .count-label {
@@ -232,7 +231,7 @@ h1 {
 }
 
 .hero-count .count-value {
-  font-size: clamp(36px, 11vw, 64px);
+  font-size: clamp(32px, 9vw, 56px);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -254,7 +253,7 @@ h1 {
   background: var(--bg);
 }
 
-.views, .quick {
+.views {
   display: flex;
   gap: 6px;
   overflow-x: auto;
@@ -263,7 +262,7 @@ h1 {
   scrollbar-width: none;
 }
 
-.views::-webkit-scrollbar, .quick::-webkit-scrollbar {
+.views::-webkit-scrollbar {
   display: none;
 }
 
@@ -316,66 +315,58 @@ input:not([type="checkbox"]), select {
   font-size: 16px;
 }
 
-.search-row select {
-  width: auto;
-}
 
 /* ---------- 필터 ---------- */
-.subjects {
-  margin-bottom: 12px;
-  scroll-margin-top: 180px; /* 위에 붙어 있는 검색 영역에 가리지 않게 */
-}
-
-.subjects h2 {
-  margin-bottom: 6px;
-  color: var(--sub);
-  font-size: 14px;
-}
-
-.subjects .pills {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  margin: 0 -16px;
-  padding: 2px 16px;
-  scrollbar-width: none;
-}
-
-#filter-region + h2 {
-  margin-top: 12px;
-}
-
-.subjects small {
-  color: var(--mute);
-  font-weight: 500;
-}
-
-.subjects .pills + .pills {
-  margin-top: 6px;
-}
-
 .pill-group:not(.on) {
   color: var(--text);
   font-weight: 700;
 }
 
-.subjects .pills::-webkit-scrollbar {
-  display: none;
+#filters {
+  padding: 0 20px;
 }
 
-.filters {
-  padding: 4px 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+#filters h3 {
+  margin: 20px 0 8px;
+}
+
+#filters .more {
+  margin-top: 20px;
+}
+
+#filters .pill, .quick button {
+  min-height: 36px;
+  padding: 0 11px;
+}
+
+#filters small {
+  color: var(--mute);
+  font-weight: 500;
+}
+
+#filters .pills + .pills {
+  margin-top: 6px;
+}
+
+.sheet-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  margin: 20px -20px 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
   background: var(--surface);
 }
 
-.filters summary {
-  padding: 10px 0;
-  font-weight: 700;
+.sheet-foot .btn-primary {
+  flex: 1;
 }
 
-.filters[open] {
-  padding-bottom: 16px;
+#btn-filters {
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 12px;
 }
 
 .badge:not(:empty) {
@@ -389,20 +380,6 @@ input:not([type="checkbox"]), select {
   text-align: center;
 }
 
-.filter-row {
-  display: grid;
-  grid-template-columns: 84px 1fr;
-  gap: 8px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.filter-row h3 {
-  padding-top: 8px;
-  color: var(--sub);
-  font-size: 14px;
-}
-
 .pills, .applied, .tags {
   display: flex;
   flex-wrap: wrap;
@@ -411,6 +388,10 @@ input:not([type="checkbox"]), select {
 
 .pill.zero:not(.on) {
   opacity: 0.55;
+}
+
+.applied {
+  scroll-margin-top: 130px; /* 위에 붙어 있는 검색 영역에 가리지 않게 */
 }
 
 .applied:not(:empty) {
@@ -568,9 +549,11 @@ input:not([type="checkbox"]), select {
 }
 
 .count {
-  display: grid;
-  margin: 12px 0;
-  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 12px 0 8px;
+  padding: 10px 14px;
   border-radius: 14px;
   background: var(--tone-soft);
 }
@@ -582,8 +565,10 @@ input:not([type="checkbox"]), select {
 }
 
 .count .count-value {
+  flex-basis: 100%;
+  order: 1;
   color: var(--tone);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -595,22 +580,7 @@ input:not([type="checkbox"]), select {
 
 .count .count-sub {
   color: var(--sub);
-  font-size: 14px;
-}
-
-.bar {
-  height: 5px;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--tone) 18%, transparent);
-}
-
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--tone);
+  font-size: 13px;
 }
 
 .caution {
@@ -639,16 +609,6 @@ input:not([type="checkbox"]), select {
   min-width: 0;
 }
 
-.fact-text {
-  display: -webkit-box;
-  flex-basis: 100%;
-  overflow: hidden;
-  color: var(--sub);
-  font-size: 14px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
 .bonus {
   font-weight: 700;
 }
@@ -667,11 +627,11 @@ input:not([type="checkbox"]), select {
 }
 
 .exam {
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
   border-radius: 8px;
-  background: none;
+  background: var(--bg);
   color: var(--text);
   font-size: 14px;
 }
@@ -890,17 +850,6 @@ fieldset {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-
-@media (max-width: 860px) {
-  .filter-row {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .filter-row h3 {
-    padding-top: 0;
-  }
 }
 
 @media (max-width: 480px) {

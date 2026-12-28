@@ -238,7 +238,6 @@
     const t = getTiming(item, now);
     const c = countdown(item, t, now);
     const bonus = BONUS_LABEL[item.bonusYn] ? item.bonusYn : "unknown";
-    const progress = t.phase === "open" ? Math.min(100, Math.max(3, ((now - t.startMs) / (t.endMs - t.startMs)) * 100)) : 0;
     const tags = [
       `<span class="tag">${escapeHtml(item.category)}</span>`,
       item.jobType && item.jobType !== item.category && item.jobType !== "확인 필요" ? `<span class="tag">${escapeHtml(item.jobType)}</span>` : "",
@@ -271,13 +270,10 @@
       </div>
       <h3>${link(item.url, escapeHtml(item.agency), "agency")}</h3>
       <p class="role">${escapeHtml(item.role)}</p>
-      <div class="count">
-        ${countHtml(c)}
-        ${progress ? `<span class="bar"><span style="width:${progress.toFixed(1)}%"></span></span>` : ""}
-      </div>
+      <div class="count">${countHtml(c)}</div>
       ${caution ? `<p class="caution">${escapeHtml(caution)}</p>` : ""}
       <dl class="facts">
-        <div class="fact"><dt>자격증</dt><dd><span class="bonus bonus-${bonus}">${BONUS_LABEL[bonus]}</span>${bonus === "unknown" && !/공고 문구/.test(item.bonus || "") ? "" : `<span class="fact-text">${escapeHtml(item.bonus)}</span>`}</dd></div>
+        <div class="fact"><dt>자격증</dt><dd><span class="bonus bonus-${bonus}">${BONUS_LABEL[bonus]}</span></dd></div>
         <div class="fact"><dt>필기</dt><dd>${exams}</dd></div>
         <div class="fact"><dt>지역</dt><dd>${escapeHtml(regionText(item))}</dd></div>
       </dl>
@@ -293,11 +289,11 @@
           <dt>자격증 가산</dt><dd>${escapeHtml(item.bonus || "공고문 확인")}</dd>
           ${sources ? `<dt>확인한 곳</dt><dd>${sources}</dd>` : ""}
         </dl>
+        <button class="btn btn-small" type="button" data-act="edit">이 공고 수정</button>
       </details>
       <div class="actions">
         ${link(item.url, `${escapeHtml(item.urlLabel || "공고 보기")} ↗`, "btn btn-primary")}
         ${["open", "upcoming", "expected"].includes(t.phase) ? `<button class="btn" type="button" data-act="ics">캘린더</button>` : ""}
-        <button class="btn" type="button" data-act="edit">수정</button>
       </div>`;
 
     const on = (act, fn) => card.querySelector(`[data-act="${act}"]`)?.addEventListener("click", fn);
@@ -312,7 +308,7 @@
       const picked = state.filters.exam;
       picked.has(b.dataset.exam) ? picked.delete(b.dataset.exam) : picked.add(b.dataset.exam);
       update();
-      $("subjects").scrollIntoView({ block: "start" });
+      $("applied").scrollIntoView({ block: "start" });
     }));
     ticking.push({ item, phase: t.phase, box: card.querySelector(".count") });
     return card;
@@ -419,6 +415,7 @@
     $("nation-list-count").textContent = nationCount;
 
     $("empty").hidden = visible.length > 0;
+    $("filter-result").textContent = `${visible.length}건 보기`;
     renderHero(visible, now);
     renderHiddenNote(searched.filter(i => inView(i, state.view)));
   }
@@ -442,7 +439,7 @@
         });
         return btn;
       };
-      if (f.key !== "region") return $(`filter-${f.key}`).replaceChildren(...f.options.map(o => pill(o.label, [o.key])));
+      if (f.key !== "region") return $(`filter-${f.key}`).replaceChildren(...f.options.map(o => pill(o.label.replace("지역인재 ", ""), [o.key])));
       // 묶음을 누르면 그 안의 지역을 한꺼번에 고름
       $("filter-area").replaceChildren(...Object.entries(AREAS).map(([name, keys]) => pill(name, keys)));
       $("filter-area").childNodes.forEach(b => b.classList.add("pill-group"));
@@ -668,6 +665,7 @@
   });
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
   $("btn-add-item").addEventListener("click", () => openModal(null));
+  $("btn-filters").addEventListener("click", () => $("filters").showModal());
   $("btn-export").addEventListener("click", () => {
     downloadFile(`office-deadlines-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(user, null, 2), "application/json");
   });
@@ -789,8 +787,6 @@
   });
 
   loadStateFromURL();
-  // 폰에서는 필터를 접어 두고 공고부터 보이게 함
-  $("filters").open = matchMedia("(min-width: 861px)").matches;
   renderSourceStatus();
   render();
   tick();
