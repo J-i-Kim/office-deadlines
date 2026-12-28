@@ -1,0 +1,41 @@
+name: Update notices
+
+on:
+  schedule:
+    # KST 00:20 / 06:20 / 12:20 / 18:20 (6시간마다). 정각은 GitHub 예약 실행이 몰려 자주 늦어짐
+    - cron: "20 3,9,15,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pymupdf==1.27.1 olefile==0.47
+
+      - name: Test
+        run: python scripts/test_fetch_notices.py
+
+      - name: Fetch latest notices
+        run: python scripts/fetch_notices.py
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live_notices.js
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update live notices ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            git push
+          fi

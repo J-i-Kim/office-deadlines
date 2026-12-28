@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>사무·행정 채용 마감 — 공무원·공기업</title>
+  <meta name="description" content="학사·신입이 지원할 수 있는 공무원·공기업 사무행정 채용 마감 카운트다운" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="채용마감" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <div>
+        <h1>채용마감</h1>
+        <p>공무원·공기업 사무행정 <span class="dot">·</span> <span id="clock" class="num"></span></p>
+      </div>
+      <div class="top-buttons">
+        <button id="btn-install" class="btn btn-small" type="button">앱 설치</button>
+        <button id="btn-add-item" class="btn btn-small" type="button">+ 추가</button>
+        <button id="btn-theme" class="btn btn-small" type="button">어둡게</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="install-banner" class="install-banner" hidden>
+      <span id="install-banner-text"></span>
+      <button id="btn-banner-install" class="btn btn-small btn-primary" type="button"></button>
+    </div>
+    <p id="stale" class="stale" role="alert" hidden></p>
+
+    <section id="hero" class="hero" hidden>
+      <p id="hero-title" class="hero-title"></p>
+      <h2><a id="hero-link" target="_blank" rel="noopener noreferrer"></a></h2>
+      <p id="hero-role" class="hero-role"></p>
+      <div id="hero-count" class="hero-count"></div>
+    </section>
+
+    <div class="controls">
+      <nav class="views" aria-label="보기">
+        <button type="button" data-view="all">전체 <span></span></button>
+        <button type="button" data-view="open">진행 중 <span></span></button>
+        <button type="button" data-view="soon">3일 내 마감 <span></span></button>
+        <button type="button" data-view="fresh">새 공고 <span></span></button>
+        <button type="button" data-view="starred">★ 즐겨찾기 <span></span></button>
+      </nav>
+      <div class="search-row">
+        <input id="search-input" type="search" placeholder="기관, 과목, 자격증, 지역 검색" aria-label="검색" />
+        <select id="sort-select" aria-label="정렬">
+          <option value="deadline">마감순</option>
+          <option value="posted">최신순</option>
+          <option value="agency">기관명순</option>
+        </select>
+      </div>
+      <div class="quick">
+        <button type="button" data-quick="account">경영·회계로 지원 가능</button>
+        <button type="button" data-quick="bonus">자격증 가산 있음</button>
+        <button type="button" data-quick="temp">계약직도 보기</button>
+      </div>
+    </div>
+
+    <section id="subjects" class="subjects">
+      <h2>시험 과목</h2>
+      <div id="filter-exam" class="pills"></div>
+    </section>
+    <section class="subjects">
+      <h2>지역 <small>전국 근무 공고 포함</small></h2>
+      <div id="filter-region">
+        <div id="filter-area" class="pills"></div>
+        <div class="pills" data-group="특별시"></div>
+        <div class="pills" data-group="광역시"></div>
+        <div class="pills" data-group="도"></div>
+      </div>
+      <h2>지역인재 <small>최종 학교 위치 기준 · 표시 없으면 공고문 확인</small></h2>
+      <div id="filter-talent" class="pills"></div>
+    </section>
+
+    <details id="filters" class="filters">
+      <summary>필터 <span id="filter-summary-count" class="badge"></span></summary>
+      <div class="filter-row"><h3>구분</h3><div id="filter-category" class="pills"></div></div>
+      <div class="filter-row"><h3>자격증</h3><div id="filter-bonus" class="pills"></div></div>
+      <div class="filter-row"><h3>고용 형태</h3><div id="filter-job" class="pills"></div></div>
+      <div class="filter-row"><h3>일정</h3><div id="filter-status" class="pills"></div></div>
+      <button class="btn btn-small" type="button" data-reset>전부 초기화</button>
+    </details>
+    <div id="applied" class="applied"></div>
+    <p id="hidden-note" class="note" hidden>
+      과목·가산·지역·고용 형태를 공고문에서 직접 확인해야 하는 <strong id="hidden-count"></strong>건은 빠져 있습니다.
+      <button id="btn-show-unknown" class="link" type="button">함께 보기</button>
+    </p>
+
+    <div id="empty" class="empty" hidden>
+      <p>조건에 맞는 공고가 없습니다.</p>
+      <button class="btn btn-primary" type="button" data-reset>필터 초기화</button>
+    </div>
+
+    <section hidden>
+      <h2 class="section-title">진행 중 <span id="open-list-count"></span></h2>
+      <div id="open-list" class="cards"></div>
+    </section>
+    <section hidden>
+      <h2 class="section-title">예정·예상 <span id="later-list-count"></span></h2>
+      <p class="section-hint">‘예상 일정’은 지난 일정으로 잡은 날짜입니다. 지원 전에 공식 공고를 꼭 확인하세요.</p>
+      <div id="later-list" class="cards"></div>
+    </section>
+    <section hidden>
+      <h2 class="section-title">수시·날짜 미정 <span id="rolling-list-count"></span></h2>
+      <div id="rolling-list" class="cards"></div>
+    </section>
+    <section hidden>
+      <details>
+        <summary class="section-title">지난 공고 <span id="past-list-count"></span></summary>
+        <div id="past-list" class="cards"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <h2>공고 사이트</h2>
+    <div class="portals">
+      <a href="https://job.alio.go.kr/recruit.do" target="_blank" rel="noopener noreferrer">잡알리오 (공공기관)</a>
+      <a href="https://job.cleaneye.go.kr/" target="_blank" rel="noopener noreferrer">클린아이 (지방공기업)</a>
+      <a href="https://gongmuwon.gosi.kr/" target="_blank" rel="noopener noreferrer">국가공무원 채용시스템</a>
+      <a href="https://local.gosi.go.kr/" target="_blank" rel="noopener noreferrer">지방공무원 원서접수</a>
+      <a href="https://www.gojobs.go.kr/" target="_blank" rel="noopener noreferrer">나라일터</a>
+    </div>
+    <p><span id="updated"></span><br /><span id="sources"></span><br />6시간마다 자동으로 새 공고를 확인합니다.</p>
+    <p>클린아이는 자동 수집을 막아 두어, 작은 지방공기업 공고는 빠질 수 있습니다. 위의 클린아이 링크에서 가끔 직접 확인하세요.</p>
+    <p>날짜·과목·가산점은 자동 수집과 조사로 정리한 참고 자료입니다. 지원 전에 반드시 공고문 원문을 확인하세요.</p>
+    <p>즐겨찾기와 직접 수정한 내용은 이 기기에만 저장됩니다.</p>
+    <div class="foot-buttons">
+      <button id="btn-export" class="btn btn-small" type="button">내 설정 백업</button>
+      <label class="btn btn-small">백업 불러오기<input id="input-import" type="file" accept=".json,application/json" hidden /></label>
+      <button id="btn-reset-data" class="btn btn-small" type="button">내 설정 초기화</button>
+    </div>
+  </footer>
+
+  <dialog id="install" aria-labelledby="install-title">
+    <h2 id="install-title">홈 화면에 추가하기</h2>
+    <p id="install-inapp" class="install-warn" hidden>지금 보는 화면은 카카오톡 같은 앱 안의 브라우저라 설치 기능이 없습니다.</p>
+    <ol id="install-steps"></ol>
+    <p class="install-tip">즐겨찾기는 설치한 앱에서 하세요. 브라우저와 앱의 저장 공간이 다를 수 있습니다.</p>
+    <button id="btn-open-browser" class="btn btn-primary" type="button" hidden>브라우저로 열기</button>
+    <button id="btn-copy-link" class="btn btn-primary" type="button" hidden>주소 복사</button>
+    <button class="btn" type="button" data-close>닫기</button>
+  </dialog>
+
+  <dialog id="modal" aria-labelledby="modal-title">
+    <h2 id="modal-title">공고 추가</h2>
+    <form id="item-form" class="form">
+      <label class="wide">기관명<input id="field-agency" required placeholder="예: 한국철도공사" /></label>
+      <label class="wide">모집 분야<input id="field-role" required placeholder="예: 사무영업 신입" /></label>
+      <label>구분
+        <select id="field-category">
+          <option>국가직 공무원</option>
+          <option>지방직 공무원</option>
+          <option>교육행정·특수직렬</option>
+          <option>공기업·공공기관</option>
+          <option>금융공기업</option>
+          <option>지방공기업</option>
+          <option>정부·학교 사무직</option>
+          <option>청년인턴</option>
+        </select>
+      </label>
+      <label>고용 형태
+        <select id="field-jobType">
+          <option>정규직</option>
+          <option>무기계약직</option>
+          <option>청년인턴</option>
+          <option>계약직·기간제</option>
+          <option>확인 필요</option>
+        </select>
+      </label>
+      <label>일정 상태
+        <select id="field-status">
+          <option value="confirmed">확정 일정</option>
+          <option value="estimated">예상 일정</option>
+          <option value="rolling">수시·날짜 미정</option>
+        </select>
+      </label>
+      <label>자격증 가산
+        <select id="field-bonusYn">
+          <option value="unknown">확인 필요</option>
+          <option value="yes">있음</option>
+          <option value="pro">전문자격만</option>
+          <option value="no">없음</option>
+        </select>
+      </label>
+      <label>접수 시작<input id="field-start" type="datetime-local" /></label>
+      <label>접수 마감<input id="field-end" type="datetime-local" /></label>
+      <fieldset class="wide">
+        <legend>필기 과목</legend>
+        <label><input type="checkbox" name="exam" value="경영학" /> 경영학</label>
+        <label><input type="checkbox" name="exam" value="회계학" /> 회계학</label>
+        <label><input type="checkbox" name="exam" value="재무관리" /> 재무관리</label>
+        <label><input type="checkbox" name="exam" value="경제학" /> 경제학</label>
+        <label><input type="checkbox" name="exam" value="세법" /> 세법</label>
+        <label><input type="checkbox" name="exam" value="행정학" /> 행정학</label>
+        <label><input type="checkbox" name="exam" value="행정법" /> 행정법</label>
+        <label><input type="checkbox" name="exam" value="헌법" /> 헌법</label>
+        <label><input type="checkbox" name="exam" value="법학" /> 법학</label>
+        <label><input type="checkbox" name="exam" value="NCS" /> NCS</label>
+        <label><input type="checkbox" name="exam" value="PSAT" /> PSAT</label>
+        <label><input type="checkbox" name="exam" value="국어" /> 국어</label>
+        <label><input type="checkbox" name="exam" value="영어" /> 영어</label>
+        <label><input type="checkbox" name="exam" value="한국사" /> 한국사</label>
+        <label><input type="checkbox" name="exam" value="기타 과목" /> 기타 과목</label>
+        <label><input type="checkbox" name="exam" value="전공시험 없음" /> 전공시험 없음</label>
+        <label><input type="checkbox" name="exam" value="필기 없음" /> 필기 없음</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>지역</legend>
+        <label><input type="checkbox" name="region" value="전국" /> 전국</label>
+        <label><input type="checkbox" name="region" value="서울" /> 서울</label>
+        <label><input type="checkbox" name="region" value="경기" /> 경기</label>
+        <label><input type="checkbox" name="region" value="인천" /> 인천</label>
+        <label><input type="checkbox" name="region" value="강원" /> 강원</label>
+        <label><input type="checkbox" name="region" value="대전" /> 대전</label>
+        <label><input type="checkbox" name="region" value="세종" /> 세종</label>
+        <label><input type="checkbox" name="region" value="충남" /> 충남</label>
+        <label><input type="checkbox" name="region" value="충북" /> 충북</label>
+        <label><input type="checkbox" name="region" value="광주·전남" /> 광주·전남</label>
+        <label><input type="checkbox" name="region" value="전북" /> 전북</label>
+        <label><input type="checkbox" name="region" value="대구" /> 대구</label>
+        <label><input type="checkbox" name="region" value="경북" /> 경북</label>
+        <label><input type="checkbox" name="region" value="부산" /> 부산</label>
+        <label><input type="checkbox" name="region" value="울산" /> 울산</label>
+        <label><input type="checkbox" name="region" value="경남" /> 경남</label>
+        <label><input type="checkbox" name="region" value="제주" /> 제주</label>
+      </fieldset>
+      <label class="wide">가산 내용<input id="field-bonus" placeholder="예: 컴활 1급 3점" /></label>
+      <label class="wide">일정·규모 메모<input id="field-periodNote" placeholder="예: 필기 3월 중순, 최종 발표 5월" /></label>
+      <label class="wide">지원 자격<input id="field-bachelorReq" placeholder="예: 학력 무관, 토익 700점 이상" /></label>
+      <label class="wide">전형·과목<input id="field-process" placeholder="예: 서류 → 필기(NCS+경영학) → 면접" /></label>
+      <label class="wide">공고 주소<input id="field-url" type="url" required pattern="https?://.+" placeholder="https://" /></label>
+      <div class="wide form-buttons">
+        <button id="btn-delete-item" class="btn btn-danger" type="button" hidden>삭제</button>
+        <button class="btn" type="button" data-close>취소</button>
+        <button class="btn btn-primary" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="live_notices.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
