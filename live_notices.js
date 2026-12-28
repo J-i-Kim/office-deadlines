@@ -1,12 +1,66 @@
 // scripts/fetch_notices.py가 6시간마다 갱신합니다. 직접 고치지 마세요.
 window.LIVE_NOTICES = {
-  "lastUpdatedKST": "2026-12-28 14:19 KST",
+  "lastUpdatedKST": "2026-12-28 14:47 KST",
   "sources": [
     "잡알리오 69건",
     "서울시 1건",
-    "나라일터 31건"
+    "나라일터 33건"
   ],
   "cards": [
+    {
+      "id": "gojobs-403147",
+      "category": "지방공기업",
+      "agency": "충남사회서비스원",
+      "role": "2026년 제35차 충남사회서비스원 본부 소속시설 직원 공개채용 공고",
+      "status": "confirmed",
+      "auto": true,
+      "jobType": "확인 필요",
+      "start": "2026-12-28T00:00:00+09:00",
+      "end": "2027-01-07T18:00:00+09:00",
+      "dateOnly": false,
+      "bonusYn": "unknown",
+      "bonus": "첨부 공고문에서 자격증 가산 문구를 찾지 못했습니다. 지원 전에 직접 확인하세요.",
+      "examTags": [
+        "필기 없음"
+      ],
+      "regions": [
+        "충남"
+      ],
+      "posted": "2026-12-28",
+      "periodNote": "근무지 충청남도 천안시 , 충청남도 당진시 · 채용 사회복지사 1명 보육사 1명",
+      "process": "공고문 확인",
+      "url": "https://www.gojobs.go.kr/apmView.do?empmnsn=403147&menuNo=401&mngrMenuYn=N&selMenuNo=400",
+      "urlLabel": "나라일터 공고",
+      "bachelorReq": "학력 요건은 공고문 확인",
+      "seenAt": "2026-12-28T14:47:55+09:00"
+    },
+    {
+      "id": "gojobs-403146",
+      "category": "정부·학교 사무직",
+      "agency": "과학기술정보통신부 우정사업본부 충청지방우정청 홍성우체국",
+      "role": "2026년도 제2회 홍성우체국 별정우체국직원(기간제사무원) 채용 시험 공고",
+      "status": "confirmed",
+      "auto": true,
+      "jobType": "계약직·기간제",
+      "start": "2027-01-06T00:00:00+09:00",
+      "end": "2027-01-08T23:59:00+09:00",
+      "dateOnly": true,
+      "bonusYn": "unknown",
+      "bonus": "가산이 아니라 응시 요건. 공고 문구: 필수1 / 필수2 / 사무원 / 정보처리기능사, 워드프로세서, / 컴퓨터활용능력, 전자계산기능사, / 전산회계운용사 / 중 1개 이상…",
+      "examTags": [
+        "필기 없음"
+      ],
+      "regions": [
+        "충남"
+      ],
+      "posted": "2026-12-28",
+      "periodNote": "근무지 충청남도 홍성군 · 채용 기간제 사무원 1명",
+      "process": "공고문 확인",
+      "url": "https://www.gojobs.go.kr/apmView.do?empmnsn=403146&menuNo=401&mngrMenuYn=N&selMenuNo=400",
+      "urlLabel": "나라일터 공고",
+      "bachelorReq": "⚠️ 자격증이 응시 요건인 직무 있음 (공고문 확인) · 학력 요건은 공고문 확인",
+      "seenAt": "2026-12-28T14:47:55+09:00"
+    },
     {
       "id": "gojobs-403103",
       "category": "정부·학교 사무직",
