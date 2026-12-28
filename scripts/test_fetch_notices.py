@@ -162,8 +162,10 @@ def broken():
     raise TimeoutError("timed out")
 
 
-assert f.read_files([("공고문.hwpx", lambda: HWPX)]) == "자격증 & 가점\n5점"
-assert f.read_files([("묶음.zip", lambda: zipped("공고.hwpx", HWPX)), ("입사지원서.hwpx", broken), ("공고.pdf", broken)]) == "자격증 & 가점\n5점"
+assert f.read_files([("공고문.hwpx", lambda: HWPX)]) == ("자격증 & 가점\n5점", False)
+assert f.read_files([("묶음.zip", lambda: zipped("공고.hwpx", HWPX)), ("입사지원서.hwpx", broken), ("공고.pdf", broken)]) == ("자격증 & 가점\n5점", True)
+assert f.read_files([("공고문.hwpx", lambda: b"PK")]) == ("", False)  # 받았지만 열 수 없는 파일은 다시 받아도 같음
+assert f.text_lines("ㅇ 서류전형<br/>? 지원자격 심사<br/>품성?태도<br/>경력 있나요?") == "ㅇ 서류전형\n- 지원자격 심사\n품성·태도\n경력 있나요?"
 
 # ---------- 파서 ----------
 NOW = datetime.now(f.KST)
@@ -225,7 +227,7 @@ GOJOBS_DETAIL = (
 )
 
 
-def run(down=(), prev=None, alio_rows=None):
+def run(down=(), prev=None, alio_rows=None, alio_page=None):
     """down에 든 문자열이 URL에 있으면 타임아웃을 흉내 냅니다."""
     details = []
 
@@ -236,7 +238,7 @@ def run(down=(), prev=None, alio_rows=None):
             details.append(url)
             return ALIO_DETAIL
         if "recruit.do" in url:
-            return "".join(alio_rows or [alio_row(1, "신입 채용"), alio_row(2, "사장 공개모집")])
+            return alio_page or "".join(alio_rows or [alio_row(1, "신입 채용"), alio_row(2, "사장 공개모집")])
         if "news_employ" in url:
             return SEOUL_DETAIL if "nttNo" in url else SEOUL_PAGE
         if "apmView" in url:
@@ -246,7 +248,13 @@ def run(down=(), prev=None, alio_rows=None):
     f.fetch = fake
     notice = zipped("Contents/section0.xml", f"<hp:p>전산회계 1급: 5점</hp:p><hp:p>접수 ~ {DAY(5).replace('-', '.')}.(월) 14:00</hp:p>")
     files = {("https://x/f?no=1&a=2", None): notice, (f"{f.GOJOBS}/downFile.do", "u-1"): notice}
-    f.fetch_bytes = lambda url, form=None: files[url, form and form["uuid"]]
+
+    def fake_file(url, form=None):
+        if any(d in url for d in down):
+            raise TimeoutError("timed out")
+        return files[url, form and form["uuid"]]
+
+    f.fetch_bytes = fake_file
     with tempfile.TemporaryDirectory() as d:
         f.OUT_FILE = Path(d) / "live_notices.js"
         if prev is not None:
@@ -256,6 +264,7 @@ def run(down=(), prev=None, alio_rows=None):
 
 
 out, details = run()
+out_ok = out
 cards = {c["id"]: c for c in out["cards"]}
 assert set(cards) == {"alio-1", "seoul-1", "gojobs-10001", "gojobs-10004", "gojobs-10006", "gojobs-10008", "gojobs-10011"}
 assert sum(int(re.search(r"(\d+)건", s)[1]) for s in out["sources"]) == len(cards)  # 중복을 합친 뒤의 건수
@@ -319,6 +328,35 @@ assert {"alio-1", "gojobs-10004"} <= ids and not {"alio-7", "gojobs-10006"} & id
 assert "잡알리오 1건 (1건 조회 실패" in part["sources"][0] and "1건 조회 실패" in part["sources"][2]
 healed, _ = run(prev=part, alio_rows=[alio_row(1, "신입 채용"), alio_row(7, "추가 채용")])
 assert {"alio-7", "gojobs-10006"} <= {c["id"] for c in healed["cards"]}
+
+# 첨부 서버만 멈추면 카드는 남기고, 읽힐 때까지 매번 다시 읽음
+pick = lambda o, i: next(c for c in o["cards"] if c["id"] == i)
+FILES = ("https://x/f", "downFile")
+miss, _ = run(down=FILES)
+miss, details = run(down=FILES, prev=miss)
+assert len(details) == 1 and all("retry" in pick(miss, i) and pick(miss, i)["dateOnly"] for i in ("alio-1", "gojobs-10006"))
+healed, _ = run(prev=miss)
+assert all("retry" not in pick(healed, i) and pick(healed, i)["end"][11:16] == "14:00" for i in ("alio-1", "gojobs-10006"))
+assert run(prev=healed)[1] == []
+
+# 일부만 읽었던 내용은 다음에 덜 읽혀도 지우지 않음
+half = {"cards": [{**a, "bonus": "전에 읽은 내용", "retry": 500}]}
+assert pick(run(down=FILES, prev=half)[0], "alio-1")["bonus"] == "전에 읽은 내용"
+assert "retry" not in pick(run(prev=half)[0], "alio-1")
+
+# 마감이 연장됐는데 상세 페이지가 안 열리면 다음 수집 때 다시 읽음
+longer = [alio_row(1, "신입 채용", end=9)]
+late, _ = run(down=["recruitview"], prev=out_ok, alio_rows=longer)
+assert pick(late, "alio-1")["end"][:10] == DAY(9) and len(run(prev=late, alio_rows=longer)[1]) == 1
+
+# 잡알리오가 점검 화면을 보내도 이전 공고를 지우지 않음
+kept, _ = run(prev=out_ok, alio_page="<html>시스템 점검 중</html>")
+assert pick(kept, "alio-1") and "조회 실패" in kept["sources"][0]
+
+# 첨부 읽기 시간을 다 쓰면 남은 첨부는 다음 수집으로 미룸
+until, f.READ_UNTIL = f.READ_UNTIL, 0
+assert "retry" in pick(run()[0], "alio-1")
+f.READ_UNTIL = until
 
 # 이전 파일이 없어도 동작
 out, _ = run(down=["http"])

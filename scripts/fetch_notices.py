@@ -207,17 +207,25 @@ def file_text(data: bytes) -> str:
     return ""
 
 
-def read_files(files: list) -> str:
-    """[(파일 이름, 내려받는 함수)] 중 공고문의 글자. 못 읽은 파일은 건너뛰고, 카드에는 '확인 필요'로 남깁니다."""
-    out = []
+READ_UNTIL = time.monotonic() + 600  # 서버가 느린 날에도 Actions 제한 시간(20분) 안에 끝내고, 남은 첨부는 다음 수집 때 읽음
+
+
+def read_files(files: list) -> tuple[str, bool]:
+    """[(파일 이름, 내려받는 함수)] 중 (공고문의 글자, 내려받지 못한 파일이 있는지)."""
+    out, missed = [], False
     for name, download in files:
         if not re.search(r"\.(?:pdf|hwpx?|zip)$", name, re.I) or (NOT_NOTICE.search(name) and "공고" not in name):
             continue
+        data = None
         try:
-            out.append(re.sub(r"[ \t\0\u00a0]+", " ", file_text(download())).encode("utf-8", "ignore").decode())
+            if time.monotonic() > READ_UNTIL:
+                raise TimeoutError("이번 수집의 첨부 읽기 시간을 다 씀")
+            data = download()
+            out.append(re.sub(r"[ \t\0\u00a0\ue000-\uf8ff]+", " ", file_text(data)).encode("utf-8", "ignore").decode())
         except Exception as e:
+            missed |= data is None
             print(f"첨부 읽기 실패 {name}: {type(e).__name__}: {e}"[:200])
-    return re.sub(r"\s*\n\s*", "\n", "\n".join(out)).strip()
+    return re.sub(r"\s*\n\s*", "\n", "\n".join(out)).strip(), missed
 
 
 def text_lines(fragment: str) -> str:
@@ -225,6 +233,8 @@ def text_lines(fragment: str) -> str:
     s = re.sub(r"\s+", " ", fragment)
     s = re.sub(r"<br\s*/?>|</p>|</dd>|</tr>", "\n", s)
     s = html.unescape(re.sub(r"<[^>]+>", " ", s))
+    # 기관이 올릴 때 글머리표와 가운뎃점이 물음표로 깨진 글이 있음
+    s = re.sub(r"(?<=[가-힣])\?(?=[가-힣])", "·", re.sub(r"(?m)^\s*\?\s+", "- ", s))
     return "\n".join(line for line in (" ".join(x.split()) for x in s.split("\n")) if line)
 
 
@@ -412,13 +422,23 @@ def make_card(card_id: str, category: str, agency: str, title: str, job_type: st
 def refresh(card: dict, title: str, end: str) -> dict:
     """이미 받은 공고. 마감일이 바뀌면 전에 읽은 마감 시각은 버립니다."""
     if card["end"][:10] != end:
-        card = {**card, "end": f"{end}T23:59:00+09:00", "dateOnly": True}
+        card = {**card, "end": f"{end}T23:59:00+09:00", "dateOnly": True, "retry": 0}
     return {**card, "role": title}
 
 
+def finish(card: dict, body: str, missed: bool, prev: dict[str, dict]) -> dict:
+    """첨부를 못 받은 공고는 retry(읽은 글자 수)를 남겨 다 읽을 때까지 매번 다시 읽음. 그동안은 더 많이 읽은 쪽을 보여 줌."""
+    card, old = read_notice(card, body), prev.get(card["id"], {})
+    if not missed:
+        return card
+    if old.get("retry", -1) > len(body) and old["end"][:10] == card["end"][:10]:
+        return refresh(old, card["role"], card["end"][:10])
+    return {**card, "retry": len(body)}
+
+
 def is_new(prev: dict[str, dict], card_id: str, end: str) -> bool:
-    """처음 보거나 마감일이 바뀐(연장·재공고) 공고. 첨부까지 다시 읽어야 함."""
-    return card_id not in prev or prev[card_id]["end"][:10] != end
+    """처음 보거나, 마감일이 바뀌었거나(연장·재공고), 지난번에 다 읽지 못한 공고. 첨부까지 다시 읽어야 함."""
+    return card_id not in prev or prev[card_id]["end"][:10] != end or "retry" in prev[card_id]
 
 
 def is_open(card: dict, today: str) -> bool:
@@ -484,7 +504,10 @@ def scrape_alio(prev: dict[str, dict]) -> tuple[list[dict], int]:
     rows, page_no = [], 1
     while True:
         query = urllib.parse.urlencode({**ALIO_FILTER, "pageNo": page_no}, doseq=True)
-        got = parse_alio_list(fetch(f"{ALIO}/recruit.do?{query}"))
+        page = fetch(f"{ALIO}/recruit.do?{query}")
+        got = parse_alio_list(page)
+        if not got and (page_no == 1 or "마감일" not in page):  # 점검 화면을 '공고 없음'으로 보면 공고가 모두 사라짐
+            raise ValueError("목록을 읽지 못함")
         rows += got
         if len(got) < 30:
             break
@@ -497,8 +520,8 @@ def scrape_alio(prev: dict[str, dict]) -> tuple[list[dict], int]:
 
     def detail(r: dict) -> dict:
         d = parse_alio_detail(fetch(view(r)))
-        body = read_files(d.pop("files"))
-        return {**d, "body": body}
+        d["read"] = read_files(d.pop("files"))
+        return d
 
     with ThreadPoolExecutor(4) as pool:
         details = dict(zip((r["idx"] for r in new), pool.map(lambda r: attempt(detail, r), new)))
@@ -511,14 +534,14 @@ def scrape_alio(prev: dict[str, dict]) -> tuple[list[dict], int]:
             if card_id in prev:
                 cards.append(refresh(prev[card_id], r["title"], r["end"]))
             continue
-        headcount, body = d.pop("headcount"), d.pop("body")
+        headcount, read = d.pop("headcount"), d.pop("read")
         card = make_card(
             card_id, "금융공기업" if r["agency"].startswith(FINANCE_ORGS) else "공기업·공공기관",
             r["agency"], r["title"], d.pop("jobType"), d.pop("start") or r["posted"], r["end"],
             posted=r["posted"], periodNote=" · ".join(x for x in (f"근무지 {r['area']}", headcount and f"채용 {headcount}") if x),
             url=view(r), urlLabel="잡알리오 공고", **d,
         )
-        cards.append(read_notice(card, body))
+        cards.append(finish(card, *read, prev))
     return cards, list(details.values()).count(None)
 
 
@@ -628,7 +651,7 @@ def scrape_gojobs(prev: dict[str, dict]) -> tuple[list[dict], int]:
             periodNote=" · ".join(x for x in (area and f"근무지 {area}", grade and f"채용 {grade}") if x),
             process="공고문 확인", regions=to_regions(area), url=url, urlLabel="나라일터 공고",
         )
-        return read_notice(card, read_files(files))
+        return finish(card, *read_files(files), prev)
 
     with ThreadPoolExecutor(4) as pool:
         built = dict(zip(new, pool.map(lambda i: attempt(build, i), new)))
