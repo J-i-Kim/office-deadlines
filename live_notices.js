@@ -1,12 +1,66 @@
 // scripts/fetch_notices.py가 6시간마다 갱신합니다. 직접 고치지 마세요.
 window.LIVE_NOTICES = {
-  "lastUpdatedKST": "2026-12-30 01:44 KST",
+  "lastUpdatedKST": "2026-12-30 10:30 KST",
   "sources": [
     "잡알리오 69건",
     "서울시 1건",
-    "나라일터 29건"
+    "나라일터 31건"
   ],
   "cards": [
+    {
+      "id": "gojobs-403401",
+      "category": "정부·학교 사무직",
+      "agency": "충남대학교",
+      "role": "충남대학교 대학회계직원(계약직) 공개채용 공고[기간제계약직 수의사, 시설원 / 대체계약직 사무원, 미화 내부(주30)]",
+      "status": "confirmed",
+      "auto": true,
+      "jobType": "계약직·기간제",
+      "start": "2026-12-31T00:00:00+09:00",
+      "end": "2027-01-06T18:00:00+09:00",
+      "dateOnly": false,
+      "bonusYn": "unknown",
+      "bonus": "가산이 아니라 응시 요건. 공고 문구: 아래 자격증 중 1개 이상 소지 / (이외 자격증 불인정) / - 컴퓨터활용능력 1급 또는 2급 / - 워드프로세서 1급 / ※ 자격증 사본 제출 시 인정 / ◦대학 행정업무 유경험자 / ※ 경력증명서 제출 시 인정 / 교육전문행정원 / 대…",
+      "examTags": [
+        "필기 없음"
+      ],
+      "regions": [
+        "확인 필요"
+      ],
+      "posted": "2026-12-30",
+      "periodNote": "근무지 전국 · 채용 기간제계약직 수의사 2명 기간제계약직 시설원 2명 대체계약직 사무원 3명 대체계약직 미화 내부(주30) 1명",
+      "process": "공고문 확인",
+      "url": "https://www.gojobs.go.kr/apmView.do?empmnsn=403401&menuNo=401&mngrMenuYn=N&selMenuNo=400",
+      "urlLabel": "나라일터 공고",
+      "bachelorReq": "⚠️ 자격증이 응시 요건인 직무 있음 (공고문 확인) · 학력 요건은 공고문 확인",
+      "seenAt": "2026-12-30T10:30:31+09:00"
+    },
+    {
+      "id": "gojobs-403376",
+      "category": "정부·학교 사무직",
+      "agency": "부산광역시교육청 계성여자고등학교",
+      "role": "학교법인 백송학원(계성여자고등학교) 임기제 사무직원(시설관리9급) 공개채용 공고",
+      "status": "confirmed",
+      "auto": true,
+      "jobType": "계약직·기간제",
+      "start": "2027-01-14T00:00:00+09:00",
+      "end": "2027-01-20T23:59:00+09:00",
+      "dateOnly": true,
+      "bonusYn": "unknown",
+      "bonus": "첨부 공고문에서 자격증 가산 문구를 찾지 못했습니다. 지원 전에 직접 확인하세요.",
+      "examTags": [
+        "필기 없음"
+      ],
+      "regions": [
+        "부산"
+      ],
+      "posted": "2026-12-30",
+      "periodNote": "근무지 부산광역시 연제구 · 채용 시설관리9급 1명",
+      "process": "공고문 확인",
+      "url": "https://www.gojobs.go.kr/apmView.do?empmnsn=403376&menuNo=401&mngrMenuYn=N&selMenuNo=400",
+      "urlLabel": "나라일터 공고",
+      "bachelorReq": "학력 요건은 공고문 확인",
+      "seenAt": "2026-12-30T10:30:31+09:00"
+    },
     {
       "id": "alio-308442",
       "category": "공기업·공공기관",
