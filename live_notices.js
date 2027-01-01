@@ -1,10 +1,10 @@
 // scripts/fetch_notices.py가 6시간마다 갱신합니다. 직접 고치지 마세요.
 window.LIVE_NOTICES = {
-  "lastUpdatedKST": "2027-01-01 19:07 KST",
+  "lastUpdatedKST": "2027-01-02 06:27 KST",
   "sources": [
-    "잡알리오 82건",
+    "잡알리오 82건 (조회 실패, 이전 결과 유지)",
     "서울시 1건",
-    "나라일터 34건"
+    "나라일터 34건 (조회 실패, 이전 결과 유지)"
   ],
   "cards": [
     {
