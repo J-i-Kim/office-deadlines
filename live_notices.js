@@ -1,10 +1,10 @@
 // scripts/fetch_notices.py가 6시간마다 갱신합니다. 직접 고치지 마세요.
 window.LIVE_NOTICES = {
-  "lastUpdatedKST": "2027-01-01 06:00 KST",
+  "lastUpdatedKST": "2027-01-01 19:07 KST",
   "sources": [
-    "잡알리오 82건 (조회 실패, 이전 결과 유지)",
+    "잡알리오 82건",
     "서울시 1건",
-    "나라일터 33건 (조회 실패, 이전 결과 유지)"
+    "나라일터 34건"
   ],
   "cards": [
     {
@@ -32,6 +32,33 @@ window.LIVE_NOTICES = {
       "urlLabel": "서울시 채용공고",
       "bachelorReq": "학력 요건은 공고문 확인",
       "seenAt": "2026-12-31T18:47:24+09:00"
+    },
+    {
+      "id": "gojobs-403667",
+      "category": "정부·학교 사무직",
+      "agency": "국가유산청 한국전통문화대학교",
+      "role": "한국전통문화대학교 총무과 공무직 근로자(사무원) 채용 공고",
+      "status": "confirmed",
+      "auto": true,
+      "jobType": "무기계약직",
+      "start": "2027-01-06T00:00:00+09:00",
+      "end": "2027-01-08T18:00:00+09:00",
+      "dateOnly": false,
+      "bonusYn": "yes",
+      "bonus": "공고 문구: …단하며 상기 분야와 관련성이 인정되는 경우 폭넓게 인정 / 자격증 / (10점) / ㅇ 관련 분야 자격증 / - 비서자격증 1~ 3급 / - 컴퓨터 활용능력 1~2급, 사무자동화산업기사, 워드프로세서 / ※ 2개 이상 자격증 보유 시 상위 자격증 1개만 인정하며 급수별 차등 배점 / ※ 우대사항은 서류전형(적극적 심사) 단계에서만 적용되며 원서접수 마감일 기준으로 요건을 충족한 경우에만 인정…",
+      "examTags": [
+        "필기 없음"
+      ],
+      "regions": [
+        "확인 필요"
+      ],
+      "posted": "2026-12-31",
+      "periodNote": "근무지 전국 · 채용 공무직 근로자(사무원) 1명",
+      "process": "공고문 확인",
+      "url": "https://www.gojobs.go.kr/apmView.do?empmnsn=403667&menuNo=401&mngrMenuYn=N&selMenuNo=400",
+      "urlLabel": "나라일터 공고",
+      "bachelorReq": "학력 요건은 공고문 확인",
+      "seenAt": "2027-01-01T19:07:35+09:00"
     },
     {
       "id": "gojobs-403617",
